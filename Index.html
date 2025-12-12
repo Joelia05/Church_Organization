@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Church Organization — System Prototype</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+
+<!-- ======================= LOGIN SCREEN ======================= -->
+<div id="loginScreen" class="login-wrapper">
+  <div class="login-card">
+    <h2>Church Organization Login</h2>
+    <p class="muted">Please sign in to continue</p>
+
+    <p id="loginFeedback" class="feedback"></p>
+    <label>Email Address</label>
+    <input type="email" id="loginEmail" placeholder="admin@church.ph" />
+
+    <label>Role</label>
+    <select id="loginRole">
+      <option>Parishioner</option>
+      <option>Parish Secretary</option>
+      <option>Parish Priest</option>
+      <option>Diocese</option>
+      <option>Usher</option>
+      <option>Treasurer</option>
+      <option>Auditor</option>
+    </select>
+
+    <label>Password</label>
+    <input type="password" id="loginPassword" placeholder="admin123" />
+
+    <button id="loginBtn" class="primary" style="margin-top:14px;width:100%" onclick="login()">Login</button>
+
+    <p style="text-align:center;margin-top:14px;">
+      No account? <button class="link-btn" onclick="showRegisterForm()">Register here</button>
+    </p>
+  </div>
+</div>
+
+
+<!-- ======================= MAIN APPLICATION ======================= -->
+<div id="appContent" style="display:none;">
+
+  <header>
+    <h1>Church Organization — System Prototype</h1>
+
+    <nav>
+      <button class="btn" id="logoutBtn" onclick="logout()">Logout</button>
+    </nav>
+  </header>
+
+  <div class="container">
+    <div class="grid">
+
+      <!-- Sidebar -->
+      <aside class="sidebar card">
+        <div class="logo">
+          <div class="mark">CO</div>
+          <div>
+            <div class="org-name">Church Org</div>
+            <div class="org-sub">Enterprise Systems</div>
+          </div>
+        </div>
+
+        <div class="menu">
+          <button class="active" data-view="dashboard">Dashboard</button>
+          <button data-view="parishioners">Parishioners</button>
+          <button data-view="sacraments">Sacrament Scheduling</button>
+          <button data-view="donations">Donations</button>
+          <button data-view="reports">Reports</button>
+          <button data-view="settings">Settings</button>
+        </div>
+
+        <div class="logged-in" id="loggedUser"></div>
+      </aside>
+
+
+      <main>
+
+        <!-- ======================= DASHBOARD ======================= -->
+        <section class="view" id="dashboard">
+          <div class="topbar">
+            <h2>Dashboard</h2>
+            <div class="search">
+              <input type="text" placeholder="Search..." />
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <h3>Parishioners</h3>
+              <p class="muted">Master list and registration</p>
+              <div class="flex-between">
+                <div>
+                  <div class="stat-num">1,248</div>
+                  <div class="stat-label">Total registered</div>
+                </div>
+                <button class="secondary" onclick="openView('parishioners')">Manage</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3>Upcoming Sacraments</h3>
+              <ul class="muted list">
+                <li>Baptism — Dec 15</li>
+                <li>Marriage — Dec 16</li>
+                <li>Confirmation — Dec 20</li>
+              </ul>
+              <button class="secondary" style="margin-top:8px" onclick="openView('sacraments')">View All</button>
+            </div>
+
+            <div class="card" id="priestActions" style="display:none">
+              <h3>Parish Priest Actions</h3>
+              <button class="primary" style="width:100%;margin-bottom:8px" onclick="showWeeklySummary()">Weekly Donation Summary</button>
+              <button class="secondary" style="width:100%;margin-bottom:8px" onclick="showFinancialRecord()">Financial Record</button>
+              <button class="secondary" style="width:100%" onclick="submitReportToDiocese()">Submit Report to Diocese</button>
+            </div>
+          </div>
+
+        </section>
+
+        <!-- ======================= PARISHIONERS ======================= -->
+        <section class="view" id="parishioners" style="display:none">
+          <div class="topbar">
+            <h2>Parishioners</h2>
+            <div class="search"><input id="parishionerSearch" type="text" placeholder="Search parishioners" /></div>
+          </div>
+
+          <div class="card">
+            <h3>Parishioner List</h3>
+            <div style="margin-bottom:12px;display:flex;justify-content:flex-end">
+              <button class="primary" onclick="showModal('addParishioner')">Add Parishioner</button>
+            </div>
+            <table class="table">
+              <thead><tr><th>Name</th><th>Family</th><th>Sacraments</th><th>Contact</th><th>Actions</th></tr></thead>
+              <tbody id="parishionersBody">
+                <!-- dynamic rows -->
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ======================= SACRAMENTS ======================= -->
+        <section class="view" id="sacraments" style="display:none">
+          <div class="topbar">
+            <h2>Sacraments</h2>
+            <div class="search"><input type="text" placeholder="Search" /></div>
+          </div>
+
+          <div class="card">
+            <h3>Scheduled Sacraments</h3>
+            <div style="margin-bottom:12px;display:flex;justify-content:flex-end">
+              <button class="primary" onclick="showModal('addSacrament')">Schedule Sacrament</button>
+            </div>
+            <table class="table">
+              <thead><tr><th>Parishioner</th><th>Type</th><th>Date</th><th>Status</th></tr></thead>
+              <tbody id="sacramentsBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ======================= DONATIONS ======================= -->
+        <section class="view" id="donations" style="display:none">
+          <div class="topbar">
+            <h2>Donations</h2>
+            <div class="search"><input type="text" placeholder="Search" /></div>
+          </div>
+
+          <div class="card">
+            <h3>Donation Records</h3>
+            <div style="margin-bottom:12px;display:flex;justify-content:flex-end">
+              <button class="primary" onclick="showModal('addDonation')">Record Donation</button>
+            </div>
+            <table class="table">
+              <thead><tr><th>Donor</th><th>Method</th><th>Amount</th><th>Date</th></tr></thead>
+              <tbody id="donationsBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ======================= REPORTS ======================= -->
+        <section class="view" id="reports" style="display:none">
+          <div class="topbar">
+            <h2>Reports</h2>
+          </div>
+
+          <div class="card">
+            <h3>Submitted Reports</h3>
+            <table class="table">
+              <thead><tr><th>Parishioner</th><th>Change Summary</th><th>Submitted By</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody id="reportsBody"></tbody>
+            </table>
+          </div>
+          <div class="card">
+            <h3>Audit Log</h3>
+            <table class="table">
+              <thead><tr><th>Time</th><th>User</th><th>Action</th><th>Details</th></tr></thead>
+              <tbody id="auditBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ======================= SETTINGS ======================= -->
+        <section class="view" id="settings" style="display:none">
+          <div class="topbar">
+            <h2>Settings</h2>
+          </div>
+
+          <div class="card">
+            <h3>Account Settings</h3>
+            <label>Email</label>
+            <input id="set_email" disabled />
+
+            <label>Display Name</label>
+            <input id="set_name" />
+
+            <label>Contact</label>
+            <input id="set_contact" />
+
+            <p id="set_feedback" class="feedback"></p>
+
+            <div style="display:flex;gap:10px;margin-top:8px;">
+              <button class="primary" onclick="saveAccountInfo()">Save</button>
+              <button class="secondary" onclick="showChangePassword()">Change Password</button>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+</div>
+
+
+<!-- ======================= MODAL ======================= -->
+<div id="modal" class="modal">
+  <div class="card modal-card">
+    <div class="modal-header">
+      <strong id="modalTitle">Modal</strong>
+      <button onclick="closeModal()" class="close-btn">✕</button>
+    </div>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<script src="script.js"></script>
+
+</body>
+</html>
